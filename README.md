@@ -1,84 +1,101 @@
 # Tic Tac Toe Game in Python
 
-This project implements a **Tic Tac Toe** game in Python using **Tkinter** for the graphical user interface (GUI). The game allows the user to play against another player or the computer, with various features added step-by-step to enhance functionality, user experience, and code organization.
+This project implements a **Tic Tac Toe** game in Python using **Tkinter** for the graphical user interface (GUI). The game allows the user to play against another player or the computer, with features that enhance gameplay, user experience, and code organization.
 
 ---
 
-## Features Implemented
+## Features
 
-### **Feature 1: Basic GUI Setup**
-- A simple GUI was created using **Tkinter** to allow the user to:
+### **1. GUI Setup**
+- The game starts with a **setup window** where the user can:
   1. Choose to play with the computer or another player.
   2. Choose their letter (X or O).
   3. Choose whether to start the game first or let the opponent start.
-- The GUI collects these inputs and initializes the game accordingly.
 
-**Purpose**: This replaced the text-based input system with a user-friendly graphical interface.
+### **2. GUI-Based Gameplay**
+- The game board is displayed as a **3x3 grid of buttons**.
+- Players make moves by clicking the buttons on the board.
+- The board updates dynamically, and buttons are disabled after being clicked.
 
----
+### **3. Smart Computer Opponent**
+- If the user chooses to play against the computer, the computer makes **smart moves**:
+  1. **Winning Move**: The computer tries to win if possible.
+  2. **Blocking Move**: The computer blocks the opponent's winning move.
+  3. **Center Move**: The computer prioritizes the center position if no immediate win or block is possible.
+  4. **Corner Move**: The computer selects one of the corners if the center is unavailable.
+  5. **Random Move**: If no other options are better, the computer selects a random empty position.
 
-### **Feature 2: Using a Python Dictionary to Manage the Board**
-- The game board was implemented as a **dictionary**, where:
-  - Keys represent positions on the board (e.g., `'1,1'` for the top-left corner, `'3,3'` for the bottom-right corner).
-  - Values represent the state of each position (`'X'`, `'O'`, or `' '` for empty).
-- This replaced the previous nested list implementation.
-
-**Benefits**:
-- Simplifies board management.
-- Makes it easier to reference positions programmatically (e.g., `'2,2'` for the center).
-
----
-
-### **Feature 3: Smart Moves for the Computer**
-- The computer's move logic was enhanced to make it "smart." The computer now:
-  1. **Tries to win**: If the computer can win in the current turn, it makes the winning move.
-  2. **Blocks the opponent**: If the opponent is about to win, the computer blocks their move.
-  3. **Takes the center**: If no immediate win or block is possible, the computer prioritizes the center position (`'2,2'`).
-  4. **Takes a corner**: If the center is unavailable, the computer takes one of the corners.
-  5. **Makes a random move**: If no other options are available, the computer selects a random empty position.
-
-**Difference Between Computer Before and After Being Smart**:
-- **Before**: The computer made random moves, which made it easy to beat.
-- **After**: The computer uses a strategic approach, making it challenging to beat and ensuring it never loses.
-
----
-
-### **Feature 4: Modular Game State Checks**
-- The logic for checking the game state was modularized into separate functions:
+### **4. Modular Game State Checks**
+- The game logic is modularized into separate functions:
   1. `is_position_available(position)`: Checks if a position is empty.
   2. `check_winner(player)`: Checks if a player has met any winning conditions.
-  3. `is_draw()`: Checks if the game has ended in a draw (all positions are filled).
+  3. `is_draw()`: Checks if the game has ended in a draw.
 
-**How This Organized the Code**:
-- **Before**: The logic for these checks was scattered throughout the code, making it harder to read and maintain.
-- **After**: These checks were moved into dedicated functions, improving:
-  - **Readability**: The game logic is now easier to follow.
-  - **Reusability**: The same functions can be used in multiple places (e.g., for both the computer and the player).
-  - **Maintainability**: Any changes to the logic (e.g., adding new winning conditions) can be made in one place.
+### **5. Tkinter Messages**
+- **Alerts**:
+  - If the user selects an unavailable position, a warning message is displayed.
+- **Game Results**:
+  - At the end of the game, a message box announces the winner or a draw.
+- **Play Again Option**:
+  - After the game ends, the user is asked if they want to play again.
+  - If the user chooses "Yes," the game restarts.
+  - If the user chooses "No," a goodbye message is displayed.
 
 ---
 
-### **Feature 5: Tkinter Messages for Alerts and Results**
-- **Tkinter message boxes** were added to improve user interaction:
-  1. **Invalid Move Alerts**: If the user selects an unavailable position, a warning message is displayed.
-  2. **Game Results**: At the end of the game, a message box announces the winner or a draw.
-  3. **Play Again Option**: After the game ends, the user is asked if they want to play again. If they choose "Yes," the game restarts; otherwise, a goodbye message is displayed.
+## How to Play
 
-**Purpose**: This feature enhances the user experience by providing clear feedback and options at every stage of the game.
+1. **Run the Game**:
+   - Ensure you have Python installed on your system.
+   - Run the `Tic_Tac_Toe.py` file:
+     ```bash
+     python Tic_Tac_Toe.py
+     ```
+
+2. **Setup the Game**:
+   - Choose your opponent (computer or player).
+   - Choose your letter (X or O).
+   - Choose whether to start first.
+
+3. **Play the Game**:
+   - Click on the buttons to make your moves.
+   - If playing against the computer, it will make its moves automatically.
+
+4. **End of the Game**:
+   - The game announces the winner or a draw.
+   - Choose whether to play again or exit.
+
+---
+
+## Code Highlights
+
+### **Smart Computer Logic**
+The computer uses the following strategy:
+1. **Winning Move**: If the computer can win in the current turn, it makes the winning move.
+2. **Blocking Move**: If the opponent is about to win, the computer blocks their move.
+3. **Center Move**: If no immediate win or block is possible, the computer prioritizes the center position.
+4. **Corner Move**: If the center is unavailable, the computer selects one of the corners.
+5. **Random Move**: If no other options are better, the computer selects a random empty position.
+
+### **Modular Game State Checks**
+The following functions make the code cleaner and reusable:
+- `is_position_available(position)`: Checks if a position is empty.
+- `check_winner(player)`: Checks if a player has met any winning conditions.
+- `is_draw()`: Checks if the game has ended in a draw.
+
+### **Tkinter Messages**
+- **Warning Messages**: Displayed for invalid moves.
+- **Info Messages**: Displayed for game results (win or draw).
+- **Yes/No Prompt**: Asks the user if they want to play again.
 
 ---
 
 ## Summary of Improvements
-1. **User-Friendly GUI**: Replaced text-based input with a graphical interface.
-2. **Dictionary-Based Board**: Simplified board management and improved code clarity.
-3. **Smart Computer**: Made the computer a challenging opponent with strategic moves.
-4. **Modular Code**: Organized game state checks into reusable functions.
-5. **Enhanced User Interaction**: Added message boxes for alerts, results, and replay options.
+1. **User-Friendly GUI**: The game is entirely GUI-based, making it easy to play.
+2. **Smart Computer**: The computer is a challenging opponent with strategic moves.
+3. **Modular Code**: The game logic is organized into reusable functions.
+4. **Enhanced User Interaction**: Alerts, results, and replay options improve the user experience.
 
 ---
 
-## How to Run the Game
-1. Ensure you have Python installed on your system.
-2. Run the `Tic_Tac_Toe.py` file:
-   ```bash
-   python Tic_Tac_Toe.py
+Enjoy playing Tic Tac Toe!
