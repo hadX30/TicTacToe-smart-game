@@ -2,9 +2,17 @@
 import os
 import platform
 import random
+import tkinter as tk
+from tkinter import messagebox
 
 # define the Tic Tac Toe game function
 def TicTacToe():
+    # Define variables in the enclosing scope
+    current_player = None
+    board = None
+    play_with_computer = None
+    user_letter = None  # Define user_letter in the enclosing scope
+
     def clear_screen():
         os.system('cls' if platform.system() == 'Windows' else 'clear')
 
@@ -66,126 +74,172 @@ def TicTacToe():
                     print("Invalid input. Please enter your move as 'row,col' (e.g., 1,2).")
 
     def play_game():
-        nonlocal current_player
+        nonlocal current_player, board, play_with_computer
+
+        def print_board():
+            # Display the board in the console (for debugging)
+            for row in range(1, 4):
+                print(" | ".join(board[f"{row},{col}"] for col in range(1, 4)))
+                if row < 3:
+                    print("--+---+--")
+            print()
+
+        def is_position_available(position):
+            # Check if the selected position is available
+            return board[position] == ' '
+
+        def check_winner(player):
+            # Check all possible winning conditions
+            win_conditions = [
+                # Rows
+                [f"1,{col}" for col in range(1, 4)],
+                [f"2,{col}" for col in range(1, 4)],
+                [f"3,{col}" for col in range(1, 4)],
+                # Columns
+                [f"{row},1" for row in range(1, 4)],
+                [f"{row},2" for row in range(1, 4)],
+                [f"{row},3" for row in range(1, 4)],
+                # Diagonals
+                ["1,1", "2,2", "3,3"],
+                ["1,3", "2,2", "3,1"]
+            ]
+            for condition in win_conditions:
+                if all(board[pos] == player for pos in condition):
+                    return True
+            return False
+
+        def is_draw():
+            # Check if all positions are filled
+            return all(value != ' ' for value in board.values())
+
+        def computer_move():
+            # Smart move logic for the computer
+            for position in board:
+                if board[position] == ' ':
+                    board[position] = current_player
+                    if check_winner(current_player):
+                        return position
+                    board[position] = ' '  # Undo the move
+
+            opponent = 'O' if current_player == 'X' else 'X'
+            for position in board:
+                if board[position] == ' ':
+                    board[position] = opponent
+                    if check_winner(opponent):
+                        board[position] = ' '  # Undo the move
+                        return position
+                    board[position] = ' '  # Undo the move
+
+            if board['2,2'] == ' ':
+                return '2,2'
+
+            for corner in ['1,1', '1,3', '3,1', '3,3']:
+                if board[corner] == ' ':
+                    return corner
+
+            for position in board:
+                if board[position] == ' ':
+                    return position
+
+            return None
+
         print_board()
         while True:
-            player_move(current_player)
+            if play_with_computer and current_player != user_letter:
+                # Computer's turn
+                move = computer_move()
+                if move:
+                    board[move] = current_player
+                    print(f"Computer chose: {move}")
+            else:
+                # Human player's turn
+                move = input(f"Player {current_player}, enter your move (row,col): ")
+                if move not in board or not is_position_available(move):
+                    messagebox.showwarning("Invalid Move", "This position is not available. Try again.")
+                    continue
+                board[move] = current_player
+
             print_board()
+
+            # Check for a winner or a draw
             if check_winner(current_player):
-                print(f"Player {current_player} wins!")
-                return
+                messagebox.showinfo("Game Over", f"Player {current_player} wins!")
+                break
             if is_draw():
-                print("It's a draw!")
-                return
+                messagebox.showinfo("Game Over", "It's a draw!")
+                break
+
+            # Switch players
             current_player = 'O' if current_player == 'X' else 'X'
 
-    while True:
-        # Game setup
-        print("Welcome to Tic Tac Toe!")
-        opponent = input("Do you want to play with 'computer' or 'player'? ").strip().lower()
-        while opponent not in ['computer', 'player']:
-            opponent = input("Invalid choice. Please choose 'computer' or 'player': ").strip().lower()
+        # Ask the user if they want to play again
+        play_again = messagebox.askyesno("Play Again", "Do you want to start a new game?")
+        if play_again:
+            TicTacToe()  # Restart the game
+        else:
+            messagebox.showinfo("Goodbye", "Thanks for playing!")
 
+    def start_game():
+        nonlocal current_player, board, play_with_computer, user_letter
+
+        # Get user choices
+        opponent = opponent_var.get()
+        user_letter = letter_var.get()
+        start_first = start_var.get()
+
+        if not opponent:
+            messagebox.showerror("Error", "Please choose an opponent!")
+            return
+        if not user_letter:
+            messagebox.showerror("Error", "Please choose your letter (X or O)!")
+            return
+        if not start_first:
+            messagebox.showerror("Error", "Please choose who starts first!")
+            return
+
+        # Display user choices
+        messagebox.showinfo("Game Setup", f"You chose to play with: {opponent}\n"
+                                          f"Your letter: {user_letter}\n"
+                                          f"You {'start first' if start_first == 'yes' else 'let the opponent start first'}.")
+
+        # Initialize the board and game variables
         play_with_computer = (opponent == 'computer')
+        current_player = user_letter if start_first == 'yes' else ('O' if user_letter == 'X' else 'X')
+        board = {f"{row},{col}": ' ' for row in range(1, 4) for col in range(1, 4)}
 
-        user_letter = input("Choose your letter (X or O): ").strip().upper()
-        while user_letter not in ['X', 'O']:
-            user_letter = input("Invalid choice. Please choose X or O: ").strip().upper()
-
-        current_player = user_letter if input("Do you want to start first? (yes/no): ").strip().lower() == 'yes' else ('O' if user_letter == 'X' else 'X')
-
-        # Initialize the board
-        board = [[' ' for _ in range(3)] for _ in range(3)]
-
-        # Play the game
+        # Proceed to the game
+        root.destroy()  # Close the setup window to start the game
         play_game()
 
-        # Ask if the user wants to play again
-        if input("Do you want to play again? (yes/no): ").strip().lower() != 'yes':
-            print("Thanks for playing!")
-            break
+    # Initialize the Tkinter window
+    root = tk.Tk()
+    root.title("Tic Tac Toe Setup")
+
+    # Variables to store user choices
+    opponent_var = tk.StringVar()
+    letter_var = tk.StringVar()
+    start_var = tk.StringVar()
+
+    # Opponent selection
+    tk.Label(root, text="Choose your opponent:").pack(anchor="w")
+    tk.Radiobutton(root, text="Computer", variable=opponent_var, value="computer").pack(anchor="w")
+    tk.Radiobutton(root, text="Player", variable=opponent_var, value="player").pack(anchor="w")
+
+    # Letter selection
+    tk.Label(root, text="Choose your letter:").pack(anchor="w")
+    tk.Radiobutton(root, text="X", variable=letter_var, value="X").pack(anchor="w")
+    tk.Radiobutton(root, text="O", variable=letter_var, value="O").pack(anchor="w")
+
+    # Starting player selection
+    tk.Label(root, text="Do you want to start first?").pack(anchor="w")
+    tk.Radiobutton(root, text="Yes", variable=start_var, value="yes").pack(anchor="w")
+    tk.Radiobutton(root, text="No", variable=start_var, value="no").pack(anchor="w")
+
+    # Start button
+    tk.Button(root, text="Start Game", command=start_game).pack(pady=10)
+
+    # Run the Tkinter event loop
+    root.mainloop()
 
 # Run the game
 TicTacToe()
-
-
-#------------------------------------------------------------- the function that impelements algorithm for smart movements -------------------------------------------
-"""
-    def smart_move(player):
-        opponent = 'O' if player == 'X' else 'X'
-        EMPTY = ' '
-
-        def wins_if_play(r, c, p):
-            board[r][c] = p
-            w = check_winner(p)
-            board[r][c] = EMPTY
-            return w
-
-        def is_fork_move(r, c, p):
-            board[r][c] = p
-            wins = 0
-            for rr in range(3):
-                for cc in range(3):
-                    if board[rr][cc] == EMPTY and wins_if_play(rr, cc, p):
-                        wins += 1
-            board[r][c] = EMPTY
-            return wins >= 2
-
-        # 1) Win now
-        for r in range(3):
-            for c in range(3):
-                if board[r][c] == EMPTY and wins_if_play(r, c, player):
-                    board[r][c] = player
-                    return
-
-        # 2) Block opponent win
-        for r in range(3):
-            for c in range(3):
-                if board[r][c] == EMPTY and wins_if_play(r, c, opponent):
-                    board[r][c] = player
-                    return
-
-        # 3) Create a fork
-        for r in range(3):
-            for c in range(3):
-                if board[r][c] == EMPTY and is_fork_move(r, c, player):
-                    board[r][c] = player
-                    return
-
-        # 4) Block opponent fork
-        fork_blocks = []
-        for r in range(3):
-            for c in range(3):
-                if board[r][c] == EMPTY and is_fork_move(r, c, opponent):
-                    fork_blocks.append((r, c))
-        if fork_blocks:
-            r, c = fork_blocks[0]
-            board[r][c] = player
-            return
-
-        # 5) Center
-        if board[1][1] == EMPTY:
-            board[1][1] = player
-            return
-
-        # 6) Opposite corner
-        corners = [(0,0), (0,2), (2,0), (2,2)]
-        opposite = {(0,0):(2,2), (2,2):(0,0), (0,2):(2,0), (2,0):(0,2)}
-        for (r, c) in corners:
-            rr, cc = opposite[(r, c)]
-            if board[r][c] == opponent and board[rr][cc] == EMPTY:
-                board[rr][cc] = player
-                return
-
-        # 7) Any corner
-        for (r, c) in corners:
-            if board[r][c] == EMPTY:
-                board[r][c] = player
-                return
-
-        # 8) Any side
-        for (r, c) in [(0,1), (1,0), (1,2), (2,1)]:
-            if board[r][c] == EMPTY:
-                board[r][c] = player
-                return
-    """
