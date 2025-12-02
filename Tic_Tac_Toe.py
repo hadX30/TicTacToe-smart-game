@@ -1,4 +1,4 @@
-# Implementing a simple Tic Tac Toe game in Python
+# Implementing a simple Tic Tac Toe game in Python.
 import tkinter as tk
 from tkinter import messagebox
 import random
