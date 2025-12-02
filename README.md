@@ -67,7 +67,7 @@ This project implements a **Tic Tac Toe** game in Python using **Tkinter** for t
 
 ---
 
-## Code Highlights
+## Code Highlights:
 
 ### **Smart Computer Logic**
 The computer uses the following strategy:
